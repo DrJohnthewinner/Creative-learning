@@ -1,6 +1,7 @@
 /**
  * Shared tools for note.html, detail.html and favorites.html
  * - Text helpers, Favourites, Streak helper, Safe calculator with %, √, history reload, Unit converter, Unified Settings Modal (Themes + Preferences)
+ * - Calculator, Unit converter and Settings are opened from the sidebar (sidebar.js), Utilities group.
  */
 (function () {
     'use strict';
@@ -146,7 +147,7 @@
     function appendCalc(v) { calcInput().value += v; }
     function clearCalc() { calcInput().value = ''; }
     function backCalc() { var el = calcInput(); el.value = el.value.slice(0, -1); }
-    
+
     function calculateResult() {
         var input = calcInput();
         if (!input.value) return;
@@ -216,7 +217,6 @@
     }
 
     var CSS = '' +
-        '.toolbar{display:flex;align-items:center;gap:var(--sp-2);margin-left:auto}' +
         '.tools-popup{position:fixed;right:var(--sp-4);bottom:var(--sp-4);width:min(320px,calc(100vw - 2*var(--sp-4)));' +
         'background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);' +
         'box-shadow:var(--shadow-3);z-index:var(--z-popover);display:none}' +
@@ -248,16 +248,6 @@
         var style = document.createElement('style');
         style.textContent = CSS;
         document.head.appendChild(style);
-
-        var slot = document.getElementById('tools-slot');
-        if (slot) {
-            var onFavPage = /favorites\.html/.test(location.pathname);
-            slot.innerHTML =
-                (onFavPage ? '' : '<a class="icon-btn" href="favorites.html" aria-label="Favourites" title="Favourites"><i class="fas fa-heart"></i></a>') +
-                '<button type="button" class="icon-btn" onclick="toggleConverter()" aria-label="Unit converter" title="Unit converter"><i class="fas fa-ruler"></i></button>' +
-                '<button type="button" class="icon-btn" onclick="toggleCalculator()" aria-label="Calculator" title="Calculator"><i class="fas fa-calculator"></i></button>' +
-                '<button type="button" class="icon-btn" onclick="toggleSettingsModal()" aria-label="Settings & Themes" title="Settings & Themes"><i class="fas fa-sliders"></i></button>';
-        }
 
         var wrap = document.createElement('div');
         wrap.innerHTML =
