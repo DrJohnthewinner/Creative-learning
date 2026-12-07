@@ -14,10 +14,11 @@
     <link rel="stylesheet" href="theme.css">
     <script src="theme.js"></script>
     <script src="tools.js"></script>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
 
     <style>
         body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: var(--sp-4); position: relative; }
-        .moe-logo { position: absolute; top: var(--sp-4); left: var(--sp-4); height: var(--sp-7); width: auto; }
 
         #main-content { width: 100%; max-width: var(--content-w); flex: 1; padding-top: calc(var(--sp-7) * 2 + var(--sp-3)); }
         @media (min-width: 768px) { #main-content { padding-top: var(--sp-7); } }
@@ -28,7 +29,6 @@
         .page-top { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-3); }
         #notes-page h1 { margin: 0 0 var(--sp-4); }
 
-        /* Subject Quick Switcher Dropdown in Breadcrumb */
         .subject-switcher-select {
             background: var(--surface-2);
             color: var(--text);
@@ -50,17 +50,17 @@
         .search-chips-container { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-3); }
         .search-chips-container .label { font-size: var(--fs-1); color: var(--text-muted); }
         .clear-history-btn { font-size: var(--fs-1); background: transparent; border: none; color: var(--danger); cursor: pointer; padding: 2px 4px; }
-        
-        .filter-bar { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-4); align-items: center; }
-        .filter-pill { padding: var(--sp-1) var(--sp-3); border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: var(--fs-2); cursor: pointer; }
-        .filter-pill.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+
+        /* Small "Pinned" label shown beside the title of a pinned note */
+        .badge-pinned { margin-left: var(--sp-2); vertical-align: middle; border-color: var(--accent); color: var(--accent); }
 
         .results-count { margin: 0 0 var(--sp-3); font-size: var(--fs-2); color: var(--text-muted); }
         .footer { margin-top: var(--sp-7); padding: var(--sp-5) 0 var(--sp-2); }
     </style>
 </head>
 <body>
-    <img src="moe-logo.webp" alt="Ministry of Education Logo" class="moe-logo">
+    <img src="boom-ai-logo.png" alt="Boom AI — Learn via Smart Mind" class="page-brand-logo">
 
     <main id="main-content">
         <section id="notes-page">
@@ -68,12 +68,10 @@
                 <nav class="breadcrumb" aria-label="Breadcrumb">
                     <a href="landing.html" id="bc-grade-link" title="Change Grade"><span id="bc-grade">Grade</span></a>
                     <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                    <!-- Quick Subject Switcher Dropdown -->
                     <select id="subjectQuickSwitcher" class="subject-switcher-select" onchange="quickSwitchSubject(this.value)" aria-label="Switch subject">
                         <option value="" disabled selected>Select subject</option>
                     </select>
                 </nav>
-                <div id="tools-slot" class="toolbar"></div>
             </div>
 
             <h1 id="subject-name">Notes</h1>
@@ -85,13 +83,6 @@
             </div>
 
             <div class="search-chips-container" id="search-chips"></div>
-
-            <div class="filter-bar">
-                <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">All</button>
-                <button type="button" class="filter-pill" data-filter="pinned" onclick="setFilter('pinned')"><i class="fas fa-thumbtack"></i> Pinned</button>
-                <button type="button" class="filter-pill" data-filter="Revision" onclick="setFilter('Revision')">Revision Guides</button>
-                <button type="button" class="filter-pill" data-filter="Exam" onclick="setFilter('Exam')">Exam Practice</button>
-            </div>
 
             <p class="results-count" id="results-count" aria-live="polite"></p>
 
@@ -126,7 +117,6 @@
         let allNotes = [];
         let currentSubject = '';
         let currentGrade = '';
-        let activeFilter = 'all';
         const NEW_DAYS = 7;
 
         const juniorSubjects = [
@@ -225,20 +215,13 @@
                         const data = doc.data();
                         return { id: doc.id, ...data, _text: getSnippet(data.content, 100000).toLowerCase() };
                     });
+                    // Pinned notes always come first, newest first inside each group
                     allNotes = allNotes.filter(n => n.isPinned).concat(allNotes.filter(n => !n.isPinned));
                     filterAndRenderNotes();
                 })
                 .catch(err => {
                     showState('Notes could not load. Try again.', 'Try again', null, () => loadSubjectNotes(subjectId, grade));
                 });
-        }
-
-        function setFilter(filterType) {
-            activeFilter = filterType;
-            document.querySelectorAll('.filter-pill').forEach(btn => {
-                btn.classList.toggle('active', btn.getAttribute('data-filter') === filterType);
-            });
-            filterAndRenderNotes();
         }
 
         function isNew(note) {
@@ -249,17 +232,14 @@
         function filterAndRenderNotes() {
             const query = document.getElementById('search-input').value.trim().toLowerCase();
             let filtered = allNotes.filter(note => {
-                const matchesSearch = !query || 
+                const matchesSearch = !query ||
                     (note.noteTopic || '').toLowerCase().includes(query) ||
                     (note.noteTitle || '').toLowerCase().includes(query) ||
                     (note.subTopic || '').toLowerCase().includes(query) ||
                     (note._text || '').includes(query);
-                
+
                 if (!matchesSearch) return false;
 
-                if (activeFilter === 'pinned') return note.isPinned;
-                if (activeFilter === 'Revision') return note.contentType === 'Revision';
-                if (activeFilter === 'Exam') return note.contentType === 'Exam';
                 return true;
             });
 
@@ -274,8 +254,8 @@
                 counter.textContent = '';
                 notesArea.innerHTML = `<div class="state-block"><p>No notes found matching “${escapeHtml(query)}”.</p>` +
                     `<p style="font-size: var(--fs-2); color: var(--text-muted); margin-bottom: var(--sp-3);">Try searching for broader keywords like <em>introduction</em>, <em>formula</em>, or <em>summary</em>.</p>` +
-                    `<button type="button" class="btn" id="clearBtn">Clear search & filters</button></div>`;
-                document.getElementById('clearBtn').addEventListener('click', () => { clearSearch(); setFilter('all'); });
+                    `<button type="button" class="btn" id="clearBtn">Clear search</button></div>`;
+                document.getElementById('clearBtn').addEventListener('click', () => { clearSearch(); });
                 return;
             }
             counter.textContent = `${notesToRender.length} ${notesToRender.length === 1 ? 'note' : 'notes'} found`;
@@ -288,12 +268,15 @@
                 const isFav = favs.includes(note.id);
                 const type = note.contentType && note.contentType !== 'Notes' ? note.contentType : '';
                 const flags = [
-                    note.isPinned ? '<span><i class="fas fa-thumbtack" aria-hidden="true"></i> Pinned</span>' : '',
                     isNew(note) ? '<span class="badge badge-new">New</span>' : '',
                     type ? `<span class="badge">${escapeHtml(type)}</span>` : '',
                     note.fileUrl ? '<span><i class="fas fa-paperclip" aria-hidden="true"></i></span>' : '',
                     isRead ? '<span><i class="fas fa-check" aria-hidden="true"></i> Read</span>' : ''
                 ].filter(Boolean).join('');
+
+                const pinnedBadge = note.isPinned
+                    ? '<span class="badge badge-pinned"><i class="fas fa-thumbtack" aria-hidden="true"></i> Pinned</span>'
+                    : '';
 
                 return `
                 <li class="note-item">
@@ -301,7 +284,7 @@
                         <i class="${isFav ? 'fas' : 'far'} fa-heart favorite-icon ${isFav ? 'favorited' : ''}"></i>
                     </button>
                     ${flags ? `<div class="note-flags">${flags}</div>` : ''}
-                    <h2 class="note-topic"><a class="note-link" href="detail.html?noteId=${note.id}">${highlightText(note.noteTopic || 'Untitled note', query)}</a></h2>
+                    <h2 class="note-topic"><a class="note-link" href="detail.html?noteId=${note.id}">${highlightText(note.noteTopic || 'Untitled note', query)}</a>${pinnedBadge}</h2>
                     ${note.noteTitle ? `<span class="note-custom-title">${highlightText(note.noteTitle, query)}</span>` : ''}
                     ${note.subTopic ? `<span class="note-sub-topic">${highlightText(note.subTopic, query)}</span>` : ''}
                     <p class="note-content">${highlightText(getSnippet(note.content), query)}</p>
