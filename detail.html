@@ -17,10 +17,11 @@
     <link rel="stylesheet" href="theme.css">
     <script src="theme.js"></script>
     <script src="tools.js"></script>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
 
     <style>
         body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: var(--sp-4); position: relative; }
-        .moe-logo { position: absolute; top: var(--sp-4); left: var(--sp-4); height: var(--sp-7); width: auto; }
         .reading-progress-bar { position: fixed; top: 0; left: 0; height: 4px; width: 0%; z-index: var(--z-toast); transition: width var(--dur-fast) linear; }
 
         #main-content { width: 100%; max-width: var(--content-w); flex: 1; padding-top: calc(var(--sp-7) * 2 + var(--sp-3)); }
@@ -64,8 +65,8 @@
         .download-row { margin-top: var(--sp-6); }
         .pdf-export, .pdf-export * { color: #000 !important; background: #fff !important; border-color: #ccc !important; }
 
-        .distraction-free .moe-logo, .distraction-free .theme-switcher, .distraction-free .breadcrumb,
-        .distraction-free #tools-slot, .distraction-free .footer, .distraction-free .page-actions .secondary:not(#highlightBtn), 
+        .distraction-free .page-brand-logo, .distraction-free .theme-switcher, .distraction-free .breadcrumb,
+        .distraction-free .footer, .distraction-free .page-actions .secondary:not(#highlightBtn),
         .distraction-free .download-row, .distraction-free .back-to-top { display: none; }
         .distraction-free #main-content { padding-top: var(--sp-4); }
 
@@ -75,7 +76,7 @@
 <body>
     <div class="reading-progress-bar" id="progressBar" role="presentation"></div>
 
-    <img src="moe-logo.webp" alt="Ministry of Education Logo" class="moe-logo">
+    <img src="boom-ai-logo.png" alt="Boom AI — Learn via Smart Mind" class="page-brand-logo">
 
     <main id="main-content">
         <section id="detail-page">
@@ -85,7 +86,6 @@
                     <i class="fas fa-chevron-right" aria-hidden="true"></i>
                     <a id="bc-subject-link" href="subjects.html" title="Subjects Page"><span id="bc-subject">Subjects</span></a>
                 </nav>
-                <div id="tools-slot" class="toolbar"></div>
             </div>
 
             <div class="page-actions">
@@ -221,6 +221,9 @@
             const area = document.getElementById('note-detail-area');
             const safeTopic = note.noteTopic || 'Untitled note';
             currentNoteTitle = safeTopic;
+            if (window.recordRecentNote) {
+                window.recordRecentNote({ id: noteId, topic: safeTopic, subject: note.subject });
+            }
             const raw = note.content || '';
             const cleanContent = DOMPurify.sanitize(raw);
             const isPlain = !/<[a-z][\s\S]*>/i.test(raw);
@@ -273,7 +276,7 @@
             const tocBox = document.createElement('nav');
             tocBox.className = 'toc-box';
             tocBox.setAttribute('aria-label', 'Table of Contents');
-            
+
             let html = '<h3>Table of Contents</h3><ul>';
             headings.forEach((h, index) => {
                 if (!h.id) h.id = 'heading-' + index;
@@ -326,14 +329,19 @@
             try {
                 const allHighlights = JSON.parse(localStorage.getItem('boom_note_highlights') || '{}');
                 const noteHighlights = allHighlights[currentNoteId];
-                if (!noteHighlights || !noteHighlights.length) return;
+                if (!Array.isArray(noteHighlights) || !noteHighlights.length) return;
                 const contentArea = document.querySelector('.note-content');
                 if (!contentArea) return;
-                noteHighlights.forEach(text => { walkAndHighlight(contentArea, text); });
+                noteHighlights.forEach(text => {
+                    if (typeof text === 'string' && text.length > 0) {
+                        walkAndHighlight(contentArea, text);
+                    }
+                });
             } catch (e) {}
         }
 
         function walkAndHighlight(node, searchText) {
+            if (!searchText) return;
             if (node.nodeType === Node.TEXT_NODE) {
                 const pos = node.nodeValue.indexOf(searchText);
                 if (pos >= 0) {
@@ -341,13 +349,17 @@
                     spannable.splitText(searchText.length);
                     const highlightSpan = document.createElement('span');
                     highlightSpan.className = 'user-highlight';
+                    highlightSpan.title = 'Click to remove highlight';
                     highlightSpan.textContent = searchText;
                     spannable.parentNode.replaceChild(highlightSpan, spannable);
                 }
-            } else if (node.nodeType === Node.ELEMENT_NODE && node.nodeName !== 'SCRIPT' && node.nodeName !== 'STYLE') {
-                for (let i = 0; i < node.childNodes.length; i++) {
-                    walkAndHighlight(node.childNodes[i], searchText);
-                }
+            } else if (
+                node.nodeType === Node.ELEMENT_NODE &&
+                node.nodeName !== 'SCRIPT' &&
+                node.nodeName !== 'STYLE' &&
+                !node.classList.contains('user-highlight')
+            ) {
+                Array.from(node.childNodes).forEach(child => walkAndHighlight(child, searchText));
             }
         }
 
