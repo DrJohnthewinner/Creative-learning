@@ -13,11 +13,12 @@
 
   <link rel="stylesheet" href="theme.css">
   <script src="theme.js"></script>
+  <script src="tools.js"></script>
+  <link rel="stylesheet" href="sidebar.css">
+  <script src="sidebar.js" defer></script>
 
   <style>
     body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: var(--sp-4); position: relative; }
-    .logo-container { position: absolute; top: var(--sp-4); left: var(--sp-4); }
-    .logo-container img { height: var(--sp-7); width: auto; display: block; }
 
     #main-content { width: 100%; max-width: 1100px; flex: 1; padding-top: calc(var(--sp-7) * 2 + var(--sp-3)); }
     @media (min-width: 768px) { #main-content { padding-top: var(--sp-7); } }
@@ -29,7 +30,6 @@
     .breadcrumb a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: var(--fw-semibold); }
     .breadcrumb .fa-chevron-right { font-size: var(--fs-1); }
 
-    /* Grade Quick Switcher Dropdown Styling */
     .grade-switcher-select {
       background: var(--surface-2);
       color: var(--text);
@@ -71,26 +71,15 @@
   </style>
 </head>
 <body>
-  <div class="theme-switcher">
-    <button class="theme-button" data-theme="dark" aria-label="Dark theme"><i class="fas fa-moon"></i></button>
-    <button class="theme-button" data-theme="light" aria-label="Light theme"><i class="fas fa-sun"></i></button>
-    <button class="theme-button" data-theme="sepia" aria-label="Sepia theme"><i class="fas fa-book-open"></i></button>
-    <button class="theme-button" data-theme="midnight" aria-label="Midnight theme"><i class="fas fa-star"></i></button>
-    <button class="theme-button" data-theme="ocean" aria-label="Ocean theme"><i class="fas fa-water"></i></button>
-    <button class="theme-button" data-theme="forest" aria-label="Forest theme"><i class="fas fa-leaf"></i></button>
-    <button class="theme-button" data-theme="rose" aria-label="Rose theme"><i class="fas fa-spa"></i></button>
-  </div>
+  
 
-  <div class="logo-container">
-    <img src="moe-logo.webp" alt="Ministry of Education Logo">
-  </div>
+  <img src="boom-ai-logo.png" alt="Boom AI — Learn via Smart Mind" class="page-brand-logo">
 
   <main id="main-content">
     <section id="subjects-page">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="landing.html">Grades</a>
         <i class="fas fa-chevron-right" aria-hidden="true"></i>
-        <!-- Grade Quick Switcher Dropdown in Breadcrumb -->
         <select id="gradeQuickSwitcher" class="grade-switcher-select" onchange="quickSwitchGrade(this.value)" aria-label="Switch active grade">
           <option value="Grade 7">Grade 7</option>
           <option value="Grade 8">Grade 8</option>
@@ -205,7 +194,6 @@
       await renderSubjects(grade);
     });
 
-    // Grade Quick Switcher Handler
     async function quickSwitchGrade(newGrade) {
       localStorage.setItem('selectedGrade', newGrade);
       document.title = `${newGrade} subjects | Boom AI`;
