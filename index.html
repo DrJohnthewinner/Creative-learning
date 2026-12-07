@@ -14,7 +14,7 @@
     <style>
         /* Page-specific layout only. Look and feel comes from theme.css. */
         body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: var(--sp-4); position: relative; }
-        .moe-logo { position: absolute; top: var(--sp-4); left: var(--sp-4); height: var(--sp-7); width: auto; }
+        .page-brand-logo { position: absolute; top: var(--sp-4); left: var(--sp-4); height: 54px; width: auto; display: block; }
 
         .page { width: 100%; max-width: var(--content-w); flex: 1; padding-top: calc(var(--sp-7) * 2 + var(--sp-3)); }
         @media (min-width: 768px) { .page { padding-top: var(--sp-7); } }
@@ -42,17 +42,9 @@
     </style>
 </head>
 <body>
-    <div class="theme-switcher">
-        <button class="theme-button" data-theme="dark" aria-label="Dark theme"><i class="fas fa-moon"></i></button>
-        <button class="theme-button" data-theme="light" aria-label="Light theme"><i class="fas fa-sun"></i></button>
-        <button class="theme-button" data-theme="sepia" aria-label="Sepia theme"><i class="fas fa-book-open"></i></button>
-        <button class="theme-button" data-theme="midnight" aria-label="Midnight theme"><i class="fas fa-star"></i></button>
-        <button class="theme-button" data-theme="ocean" aria-label="Ocean theme"><i class="fas fa-water"></i></button>
-        <button class="theme-button" data-theme="forest" aria-label="Forest theme"><i class="fas fa-leaf"></i></button>
-        <button class="theme-button" data-theme="rose" aria-label="Rose theme"><i class="fas fa-spa"></i></button>
-    </div>
+    
 
-    <img src="moe-logo.webp" alt="Ministry of Education Logo" class="moe-logo">
+    <img src="boom-ai-logo.png" alt="Boom AI — Learn via Smart Mind" class="page-brand-logo">
 
     <main class="page">
         <section class="hero">
