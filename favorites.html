@@ -14,11 +14,12 @@
     <link rel="stylesheet" href="theme.css">
     <script src="theme.js"></script>
     <script src="tools.js"></script>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
 
     <style>
         /* Page-specific layout only. */
         body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: var(--sp-4); position: relative; }
-        .moe-logo { position: absolute; top: var(--sp-4); left: var(--sp-4); height: var(--sp-7); width: auto; }
 
         #main-content { width: 100%; max-width: var(--content-w); flex: 1; padding-top: calc(var(--sp-7) * 2 + var(--sp-3)); }
         @media (min-width: 768px) { #main-content { padding-top: var(--sp-7); } }
@@ -34,17 +35,9 @@
     </style>
 </head>
 <body>
-    <div class="theme-switcher">
-        <button class="theme-button" data-theme="dark" aria-label="Dark theme"><i class="fas fa-moon"></i></button>
-        <button class="theme-button" data-theme="light" aria-label="Light theme"><i class="fas fa-sun"></i></button>
-        <button class="theme-button" data-theme="sepia" aria-label="Sepia theme"><i class="fas fa-book-open"></i></button>
-        <button class="theme-button" data-theme="midnight" aria-label="Midnight theme"><i class="fas fa-star"></i></button>
-        <button class="theme-button" data-theme="ocean" aria-label="Ocean theme"><i class="fas fa-water"></i></button>
-        <button class="theme-button" data-theme="forest" aria-label="Forest theme"><i class="fas fa-leaf"></i></button>
-        <button class="theme-button" data-theme="rose" aria-label="Rose theme"><i class="fas fa-spa"></i></button>
-    </div>
+    
 
-    <img src="moe-logo.webp" alt="Ministry of Education Logo" class="moe-logo">
+    <img src="boom-ai-logo.png" alt="Boom AI — Learn via Smart Mind" class="page-brand-logo">
 
     <main id="main-content">
         <section id="notes-page">
@@ -54,7 +47,6 @@
                     <i class="fas fa-chevron-right" aria-hidden="true"></i>
                     <span aria-current="page">Favourites</span>
                 </nav>
-                <div id="tools-slot" class="toolbar"></div>
             </div>
 
             <h1>Your favourites</h1>
@@ -132,7 +124,6 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             loadFavoriteNotes();
-            // Tapping a heart here removes the note from the list
             area().addEventListener('click', (e) => {
                 const btn = e.target.closest('[data-fav]');
                 if (!btn) return;
