@@ -1,0 +1,300 @@
+/* =====================================================================
+   BOOM AI - COLLAPSIBLE SIDEBAR NAVIGATION
+   ===================================================================== */
+:root {
+  --sidebar-w: 260px;
+  --sidebar-w-collapsed: 68px;
+  --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sb-dur: 280ms;
+}
+
+/* Shift page content on desktop when sidebar is active */
+@media (min-width: 900px) {
+  body.has-sidebar {
+    padding-left: calc(var(--sidebar-w) + var(--sp-4));
+    transition: padding-left var(--sb-dur) var(--sb-ease);
+  }
+  body.has-sidebar.sidebar-collapsed {
+    padding-left: calc(var(--sidebar-w-collapsed) + var(--sp-4));
+  }
+  body.has-sidebar .moe-logo,
+  body.has-sidebar .logo-container,
+  body.has-sidebar .page-brand-logo {
+    left: calc(var(--sidebar-w) + var(--sp-4));
+    transition: left var(--sb-dur) var(--sb-ease);
+  }
+  body.has-sidebar.sidebar-collapsed .moe-logo,
+  body.has-sidebar.sidebar-collapsed .logo-container,
+  body.has-sidebar.sidebar-collapsed .page-brand-logo {
+    left: calc(var(--sidebar-w-collapsed) + var(--sp-4));
+  }
+}
+
+/* Mobile top-left menu button */
+.sidebar-mobile-trigger {
+  position: fixed;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  z-index: var(--z-sticky);
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-2);
+  transition: transform var(--dur-fast) var(--ease), background var(--dur-med) var(--ease);
+}
+.sidebar-mobile-trigger:active { transform: scale(0.95); }
+
+@media (min-width: 900px) {
+  .sidebar-mobile-trigger { display: none; }
+}
+@media (max-width: 899px) {
+  body.has-sidebar .moe-logo,
+  body.has-sidebar .logo-container,
+  body.has-sidebar .page-brand-logo {
+    left: calc(var(--tap) + var(--sp-5));
+  }
+}
+
+/* Backdrop on mobile */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.6);
+  z-index: calc(var(--z-modal) - 2);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--sb-dur) var(--sb-ease), visibility var(--sb-dur) var(--sb-ease);
+}
+.sidebar-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Main Sidebar Rail */
+.boom-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: calc(var(--z-modal) - 1);
+  will-change: transform, width;
+  transition: width var(--sb-dur) var(--sb-ease), transform var(--sb-dur) var(--sb-ease);
+  overflow: hidden;
+}
+
+@media (max-width: 899px) {
+  .boom-sidebar {
+    transform: translate3d(-100%, 0, 0);
+    box-shadow: var(--shadow-3);
+  }
+  .boom-sidebar.mobile-open {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (min-width: 900px) {
+  body.sidebar-collapsed .boom-sidebar {
+    width: var(--sidebar-w-collapsed);
+  }
+}
+
+/* Top Brand & Collapse Toggle */
+.sb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  min-height: 64px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sb-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+  opacity: 1;
+  transition: opacity var(--dur-med) var(--ease), width var(--sb-dur) var(--sb-ease);
+}
+
+.sb-brand-logo {
+  height: 48px;
+  width: auto;
+  max-width: 195px;
+  object-fit: contain;
+  display: block;
+}
+
+.page-brand-logo {
+  position: absolute;
+  top: var(--sp-4);
+  left: var(--sp-4);
+  height: 54px;
+  width: auto;
+  display: block;
+}
+
+.sb-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--sb-dur) var(--sb-ease);
+}
+.sb-toggle-btn:hover { background: var(--surface-2); color: var(--text); }
+
+@media (min-width: 900px) {
+  body.sidebar-collapsed .sb-brand,
+  body.sidebar-collapsed .sb-label,
+  body.sidebar-collapsed .sb-section-title,
+  body.sidebar-collapsed .sb-recent-list,
+  body.sidebar-collapsed .sb-footer-text {
+    opacity: 0;
+    pointer-events: none;
+  }
+  body.sidebar-collapsed .sb-brand {
+    width: 0;
+    overflow: hidden;
+  }
+  body.sidebar-collapsed .sb-header {
+    justify-content: center;
+  }
+}
+
+/* Scrollable Nav Area */
+.sb-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--sp-3) var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.sb-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--fs-2);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.sb-item .sb-label {
+  transition: opacity var(--dur-fast) var(--ease);
+}
+.sb-item i {
+  width: 20px;
+  text-align: center;
+  font-size: var(--icon-inline);
+  color: var(--text-muted);
+  flex: none;
+}
+.sb-item:hover { background: var(--surface-2); }
+.sb-item.active {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+.sb-item.active i { color: var(--accent); }
+
+.sb-section-title {
+  padding: 0 var(--sp-3);
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.sb-recent-item {
+  display: block;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--fs-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.sb-recent-item:hover { background: var(--surface-2); color: var(--accent); }
+
+/* Bottom Anchor (Streak + Settings) */
+.sb-footer {
+  padding: var(--sp-3) var(--sp-2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .boom-sidebar,
+  .sidebar-backdrop,
+  .sb-brand,
+  .sb-label,
+  .sb-section-title,
+  body.has-sidebar,
+  body.has-sidebar .moe-logo,
+  body.has-sidebar .logo-container,
+  body.has-sidebar .page-brand-logo {
+    transition: none !important;
+  }
+}
+
+/* Hide sidebar completely in Distraction-Free Reading Mode */
+body.distraction-free .boom-sidebar,
+body.distraction-free .sidebar-mobile-trigger {
+  display: none !important;
+}
+@media (min-width: 900px) {
+  body.distraction-free.has-sidebar {
+    padding-left: var(--sp-4) !important;
+  }
+}
